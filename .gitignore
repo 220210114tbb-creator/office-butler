@@ -1,0 +1,22 @@
+# 构建产物
+build/*
+!build/icons/
+!build/icons/**
+电脑版/runtime/
+
+# 日志与临时文件
+*.log
+*.tmp
+.workbuddy/
+
+# 运行时数据
+.officebuddy/
+
+# 编辑器
+.idea/
+.vscode/
+*.iml
+
+# 系统文件
+.DS_Store
+Thumbs.db

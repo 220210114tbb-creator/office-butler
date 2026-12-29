@@ -1,0 +1,824 @@
+/* =========================================================================
+   办公小管家 · 自适应样式层
+   ---------------------------------------------------------------------
+   依赖 js/device.js 写入的：
+     <html data-dev="phone|tablet|desktop"
+            data-wtier="xs|sm|md|lg|tab|xl"
+            data-orient="port|land">
+   分层：
+     0. 基础与安全区（刘海 / 手势条 / 真实视口高度）
+     1. 窄屏手机（320 / 折叠屏外屏）与常规手机微调
+     2. 大屏手机 / 折叠屏展开（520 ~ 767）
+     3. 平板：全宽铺满 + 内容列居中 + 字号与留白放大
+     4. 平板分栏：点单两列、消息两列
+     5. 横屏手机：页头与底栏收窄，保证一屏有内容
+     6. 浮层类组件（弹层 / toast / 悬浮球 / 底部确认条）
+   ========================================================================= */
+
+/* ----------------------------------------------------------- 0. 基础与安全区 */
+
+:root {
+  --app-h: 100vh;
+  --app-w: 100vw;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  /* 平板时由下面的规则改写 */
+  --content: 100%;
+}
+
+@supports (height: 100dvh) {
+  :root { --app-h: 100dvh; }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 用真实 innerHeight，避开 100vh 在地址栏 / 手势条上的偏差 */
+.phone {
+  height: var(--app-h);
+}
+
+/* 刘海屏横屏时，左右安全区只让内容层避让，背景保持满幅 */
+.hero {
+  padding-top: calc(20px + var(--safe-t));
+  padding-left: calc(18px + var(--safe-l));
+  padding-right: calc(18px + var(--safe-r));
+}
+
+.phead {
+  padding-top: calc(18px + var(--safe-t));
+}
+
+.nav {
+  padding-top: calc(12px + var(--safe-t));
+}
+
+.wrap {
+  padding-left: calc(16px + var(--safe-l));
+  padding-right: calc(16px + var(--safe-r));
+}
+
+/* 底部草地栏：让出手势条高度，图标不被吃掉 */
+.tabbar {
+  left: var(--safe-l);
+  right: var(--safe-r);
+  height: calc(var(--tab-h) + var(--safe-b));
+}
+
+.tabbar .tabs {
+  padding-bottom: calc(6px + var(--safe-b));
+}
+
+/* 页面底部：底栏 + 手势条 */
+.page {
+  padding-bottom: calc(var(--tab-h) + var(--safe-b) + 18px);
+}
+
+.page.no-tab {
+  padding-bottom: calc(26px + var(--safe-b));
+}
+
+/* 跟着底栏走的浮层 */
+.voice-fab { bottom: calc(var(--tab-h) + var(--safe-b) + 6px); }
+.fab { bottom: calc(var(--tab-h) + var(--safe-b) + 16px); }
+.cartbar { bottom: calc(var(--tab-h) + var(--safe-b) + 8px); }
+.spa-bar { bottom: calc(var(--tab-h) + var(--safe-b) + 8px); }
+#toast-root { bottom: calc(120px + var(--safe-b)); }
+
+/* 详情页没有底栏：固定确认条要落到底，否则会浮在半空压住内容 */
+#app.is-detail .spa-bar { bottom: calc(var(--safe-b) + 10px); }
+
+/* ------------------------------------------------- 1. 窄屏手机（≤339px） */
+
+html[data-wtier="xs"] {
+  --tab-h: 66px;
+}
+
+html[data-wtier="xs"] body { font-size: 14px; }
+
+html[data-wtier="xs"] .wrap {
+  padding-left: calc(12px + var(--safe-l));
+  padding-right: calc(12px + var(--safe-r));
+}
+
+html[data-wtier="xs"] .hero {
+  padding-left: calc(12px + var(--safe-l));
+  padding-right: calc(12px + var(--safe-r));
+}
+
+html[data-wtier="xs"] .card {
+  padding: 12px;
+  border-radius: 18px;
+}
+
+html[data-wtier="xs"] .grid {
+  padding: 0 12px;
+  gap: 9px;
+}
+
+html[data-wtier="xs"] .section-title {
+  padding-left: 16px;
+  padding-right: 16px;
+  font-size: 12.5px;
+}
+
+html[data-wtier="xs"] .tile {
+  padding: 10px 6px 9px;
+  border-radius: 16px;
+}
+
+html[data-wtier="xs"] .tile-art {
+  width: 62px;
+  height: 62px;
+}
+
+html[data-wtier="xs"] .tile-art svg {
+  width: 58px;
+  height: 58px;
+}
+
+html[data-wtier="xs"] .tile-t { font-size: 12.5px; }
+html[data-wtier="xs"] .tile-s { font-size: 9.5px; }
+
+html[data-wtier="xs"] .nowbar {
+  margin: 0 12px 10px;
+  gap: 6px;
+}
+
+html[data-wtier="xs"] .nowbar .cell { padding: 7px 4px; }
+html[data-wtier="xs"] .nowbar .cell b { font-size: 13px; }
+html[data-wtier="xs"] .nowbar .cell span { font-size: 9px; }
+
+html[data-wtier="xs"] .greet { padding: 11px 12px; gap: 9px; }
+html[data-wtier="xs"] .greet h2 { font-size: 15px; }
+html[data-wtier="xs"] .greet .ava { width: 46px; height: 46px; border-radius: 15px; }
+/* 320 上先把天气/位置让出来，名称不被挤成两行 */
+html[data-wtier="xs"] .greet .meta { display: none; }
+
+html[data-wtier="xs"] .hero-search {
+  width: calc(100% - 24px);
+  margin: 10px auto 16px;
+  padding: 9px 11px;
+  font-size: 11.5px;
+}
+
+html[data-wtier="xs"] .hero-search kbd { display: none; }
+
+html[data-wtier="xs"] .spa-items,
+html[data-wtier="xs"] .spa-ths {
+  margin-left: -12px;
+  margin-right: -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+html[data-wtier="xs"] .set-rail { width: 72px; padding: 6px 3px; }
+html[data-wtier="xs"] .set-tab .nm { font-size: 9px; }
+html[data-wtier="xs"] .set-body { padding: 2px 10px 24px; }
+
+html[data-wtier="xs"] .seg button { font-size: 11px; padding: 0 8px; }
+
+html[data-wtier="xs"] .stat b { font-size: 16px; }
+html[data-wtier="xs"] .stat span { font-size: 9px; }
+
+html[data-wtier="xs"] .food-body { margin-left: 10px; margin-right: 10px; gap: 6px; }
+html[data-wtier="xs"] .food-cats { flex-basis: 64px; }
+html[data-wtier="xs"] .food-cats button { padding: 8px 2px; font-size: 10px; }
+html[data-wtier="xs"] .dc-pic { width: 62px; height: 62px; }
+html[data-wtier="xs"] .dc-name { font-size: 12px; }
+html[data-wtier="xs"] .dc-desc { font-size: 10px; }
+
+/* 360~389：只收一档留白，字号保持 */
+@media (max-width: 389px) and (min-width: 340px) {
+  html[data-wtier="sm"] .wrap {
+    padding-left: calc(14px + var(--safe-l));
+    padding-right: calc(14px + var(--safe-r));
+  }
+
+  html[data-wtier="sm"] .hero {
+    padding-left: calc(14px + var(--safe-l));
+    padding-right: calc(14px + var(--safe-r));
+  }
+
+  html[data-wtier="sm"] .grid { padding: 0 14px; gap: 10px; }
+  html[data-wtier="sm"] .nowbar { margin-left: 16px; margin-right: 16px; }
+  html[data-wtier="sm"] .greet .loc { display: none; }
+  html[data-wtier="sm"] .hero-search { width: calc(100% - 40px); }
+}
+
+/* ------------------------------- 2. 大屏手机 / 折叠屏展开（520 ~ 767） */
+
+@media (min-width: 520px) {
+  /* 真机不再套「手机画框」，避免把 673px 的折叠屏排成 468 的窄条 */
+  html[data-dev="phone"] .phone,
+  html[data-dev="tablet"] .phone {
+    height: var(--app-h);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  html[data-dev="phone"] .phone { max-width: 640px; }
+
+  html[data-dev="phone"] .tabs {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+/* 桌面端维持原来的居中手机画布（不铺满浏览器窗口） */
+@media (min-width: 520px) {
+  html[data-dev="desktop"] .phone {
+    height: min(900px, 94dvh);
+  }
+}
+
+/* --------------------------------------------------------- 3. 平板（≥768） */
+
+html[data-dev="tablet"] {
+  --content: 720px;
+  --tab-h: 82px;
+}
+
+html[data-dev="tablet"][data-orient="land"] {
+  --content: 920px;
+}
+
+html[data-dev="tablet"] body {
+  font-size: 16px;
+}
+
+/* 全幅铺满，去掉手机画框 */
+html[data-dev="tablet"] .phone {
+  max-width: none;
+  height: var(--app-h);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 页头：背景满幅，内容收进内容列 */
+html[data-dev="tablet"] .hero,
+html[data-dev="tablet"] .phead,
+html[data-dev="tablet"] .nav {
+  padding-left: max(28px, calc((100% - var(--content)) / 2 + 32px + var(--safe-l)));
+  padding-right: max(28px, calc((100% - var(--content)) / 2 + 32px + var(--safe-r)));
+}
+
+html[data-dev="tablet"] .hero {
+  padding-top: calc(26px + var(--safe-t));
+  padding-bottom: 34px;
+}
+
+html[data-dev="tablet"] .phead {
+  padding-top: calc(24px + var(--safe-t));
+  padding-bottom: 26px;
+}
+
+html[data-dev="tablet"] .phead h1 { font-size: 24px; }
+html[data-dev="tablet"] .phead p { font-size: 13px; }
+
+/* 页头吉祥物贴回内容列右缘，不再贴屏幕边 */
+html[data-dev="tablet"] .phead .ph-art {
+  right: max(28px, calc((100% - var(--content)) / 2 + 32px));
+  width: 96px;
+  bottom: 22px;
+}
+
+/* 品牌字标在平板上放大一点，别像手机版拉伸 */
+html[data-dev="tablet"] .logo span { font-size: 50px; }
+
+html[data-dev="tablet"] .nav {
+  padding-bottom: 12px;
+}
+
+html[data-dev="tablet"] .nav h1 { font-size: 18px; }
+
+/* 内容列：所有主容器统一居中 */
+html[data-dev="tablet"] .wrap {
+  max-width: var(--content);
+  margin-left: auto;
+  margin-right: auto;
+  /* 分屏 / 小窗口下自动收窄留白，别把内容挤成一条 */
+  padding-left: clamp(18px, 4vw, 32px);
+  padding-right: clamp(18px, 4vw, 32px);
+}
+
+html[data-dev="tablet"] .section-title {
+  max-width: var(--content);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(18px, 4vw, 32px);
+  padding-right: clamp(18px, 4vw, 32px);
+  font-size: 15px;
+}
+
+html[data-dev="tablet"] .grid {
+  max-width: var(--content);
+  margin-left: auto;
+  margin-right: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 clamp(18px, 4vw, 32px);
+}
+
+html[data-dev="tablet"] .tile.wide { grid-column: span 3; }
+html[data-dev="tablet"] .tile { padding: 16px 12px 14px; }
+html[data-dev="tablet"] .tile-art { width: 86px; height: 86px; }
+html[data-dev="tablet"] .tile-art svg { width: 78px; height: 78px; }
+html[data-dev="tablet"] .tile-t { font-size: 15px; }
+html[data-dev="tablet"] .tile-s { font-size: 11.5px; }
+
+html[data-dev="tablet"][data-orient="land"] .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+html[data-dev="tablet"][data-orient="land"] .tile.wide { grid-column: span 4; }
+
+/* 卡片与文字：放大一档，避免平板上「小字密密麻麻」 */
+html[data-dev="tablet"] .card {
+  padding: 18px;
+  border-radius: 22px;
+}
+
+html[data-dev="tablet"] .card-h h3 { font-size: 16px; }
+html[data-dev="tablet"] .card-h .more { font-size: 12.5px; }
+
+html[data-dev="tablet"] .greet {
+  margin: 16px 0 12px;
+  padding: 16px 18px;
+  border-radius: 26px;
+}
+
+html[data-dev="tablet"] .greet h2 { font-size: 19px; }
+html[data-dev="tablet"] .greet p { font-size: 12px; }
+html[data-dev="tablet"] .greet .ava { width: 58px; height: 58px; }
+html[data-dev="tablet"] .greet .weather b { font-size: 21px; }
+html[data-dev="tablet"] .greet .weather { font-size: 11.5px; }
+html[data-dev="tablet"] .greet .loc { font-size: 10.5px; }
+
+html[data-dev="tablet"] .hero-search {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  margin: 16px auto 24px;
+}
+
+html[data-dev="tablet"] .nowbar {
+  margin: 0 0 14px;
+  gap: 12px;
+}
+
+html[data-dev="tablet"] .nowbar .cell { padding: 12px 8px; border-radius: 18px; }
+html[data-dev="tablet"] .nowbar .cell b { font-size: 18px; }
+html[data-dev="tablet"] .nowbar .cell span { font-size: 12px; }
+
+/* 底栏：图标排布居中，不跟着屏幕无限拉宽 */
+html[data-dev="tablet"] .tabbar .tabs {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 24px calc(8px + var(--safe-b));
+}
+
+html[data-dev="tablet"] .tab { font-size: 11.5px; }
+html[data-dev="tablet"] .tab .ico { width: 44px; height: 38px; border-radius: 16px; }
+html[data-dev="tablet"] .tab .ico svg { width: 26px; height: 26px; }
+
+/* 列表类行高 */
+html[data-dev="tablet"] .row { padding-top: 13px; padding-bottom: 13px; }
+html[data-dev="tablet"] .msg { padding: 16px; border-radius: 20px; }
+html[data-dev="tablet"] .msg .b .h { font-size: 14.5px; }
+html[data-dev="tablet"] .msg .b p { font-size: 12.5px; }
+
+/* 理疗：横滑卡放大，一屏能看到更多张 */
+html[data-dev="tablet"] .spa-hero { height: 214px; }
+html[data-dev="tablet"] .spa-hero .sh-tx b { font-size: 22px; }
+html[data-dev="tablet"] .spa-hero .sh-tx span { font-size: 12px; }
+html[data-dev="tablet"] .spa-item { flex-basis: 158px; }
+html[data-dev="tablet"] .si-img { height: 108px; }
+html[data-dev="tablet"] .spa-item b { font-size: 13.5px; height: 36px; }
+html[data-dev="tablet"] .spa-th { flex-basis: 166px; }
+html[data-dev="tablet"] .st-img { height: 156px; }
+html[data-dev="tablet"] .spa-th b { font-size: 15px; }
+html[data-dev="tablet"] .spa-th em { font-size: 11px; }
+html[data-dev="tablet"] .st-good { font-size: 10px; }
+html[data-dev="tablet"] .spa-room { flex-basis: 182px; }
+html[data-dev="tablet"] .sr-img { height: 96px; }
+html[data-dev="tablet"] .spa-h { font-size: 13.5px; }
+html[data-dev="tablet"] .spa-rooms { gap: 10px; }
+html[data-dev="tablet"] .spa-slots { gap: 10px; }
+html[data-dev="tablet"] .spa-slot { height: 40px; font-size: 12px; }
+
+/* 点单：头图与饮品分区跟内容列对齐 */
+html[data-dev="tablet"] .food-hero {
+  height: 196px;
+  margin-top: 12px;
+}
+html[data-dev="tablet"] .food-hero .fh-tx b { font-size: 24px; }
+html[data-dev="tablet"] .food-hero .fh-tx span { font-size: 12px; }
+html[data-dev="tablet"] .food-subwrap {
+  width: min(calc(100% - 36px), calc(var(--content) - 64px));
+  max-width: var(--content);
+  margin: 0 auto;
+}
+html[data-dev="tablet"] .drink-subs { padding-left: 0; padding-right: 0; gap: 9px; }
+html[data-dev="tablet"] .drink-subs button { padding: 8px 16px; font-size: 13px; }
+
+/* 设置页：侧栏与正文都放大 */
+html[data-dev="tablet"] .set-rail { width: 104px; }
+html[data-dev="tablet"] .set-body { padding: 2px 18px 32px; }
+html[data-dev="tablet"] .set-row .lb { font-size: 14px; }
+html[data-dev="tablet"] .set-tab .nm { font-size: 10.5px; }
+
+/* 健身房 / 3D 机位胶囊：别贴着屏幕边缘 */
+html[data-dev="tablet"] .r3-head { left: 24px; top: 20px; }
+html[data-dev="tablet"] .r3-views { max-width: 420px; }
+
+/* ------------------------------------- 4. 平板分栏：点单 / 消息 两列 */
+
+html[data-dev="tablet"] #app[data-page="food"] .food-body {
+  /* 与页头/其他页内容列左右对齐（各自再留 32 的呼吸位） */
+  width: min(calc(100% - 36px), calc(var(--content) - 64px));
+  max-width: var(--content);
+  margin: 10px auto 0;
+  gap: 14px;
+}
+
+html[data-dev="tablet"] #app[data-page="food"] .food-cats { flex-basis: 92px; }
+html[data-dev="tablet"] #app[data-page="food"] .food-cats button { padding: 11px 4px; font-size: 12px; }
+html[data-dev="tablet"] #app[data-page="food"] .food-cats button i { font-size: 19px; }
+
+html[data-dev="tablet"] #app[data-page="food"] .food-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+html[data-dev="tablet"] #app[data-page="food"] .food-cat-title,
+html[data-dev="tablet"] #app[data-page="food"] .empty {
+  grid-column: 1 / -1;
+}
+
+html[data-dev="tablet"] #app[data-page="food"] .dish-card {
+  margin-bottom: 0;
+  padding: 11px;
+  border-radius: 16px;
+}
+
+html[data-dev="tablet"] #app[data-page="food"] .dc-pic {
+  width: 82px;
+  height: 82px;
+  border-radius: 14px;
+}
+
+html[data-dev="tablet"] #app[data-page="food"] .dc-name { font-size: 14px; }
+html[data-dev="tablet"] #app[data-page="food"] .dc-desc { font-size: 11.5px; }
+html[data-dev="tablet"] #app[data-page="food"] .dc-meta { font-size: 10.5px; }
+html[data-dev="tablet"] #app[data-page="food"] .dc-price { font-size: 16px; }
+
+html[data-dev="tablet"] #app[data-page="messages"] .wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: start;
+}
+
+html[data-dev="tablet"] #app[data-page="messages"] .section-title,
+html[data-dev="tablet"] #app[data-page="messages"] .list-end,
+html[data-dev="tablet"] #app[data-page="messages"] .empty,
+html[data-dev="tablet"] #app[data-page="messages"] .fab-gap {
+  grid-column: 1 / -1;
+  max-width: none;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+html[data-dev="tablet"] #app[data-page="messages"] .msg { margin-bottom: 0; }
+
+/* 平板横屏：点单列表放到三列 */
+html[data-dev="tablet"][data-orient="land"] #app[data-page="food"] .food-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* --------------------------------------------- 5. 横屏手机（矮屏紧凑） */
+
+html[data-dev="phone"][data-orient="land"] {
+  --tab-h: 56px;
+}
+
+html[data-dev="phone"][data-orient="land"] .hero {
+  padding-top: calc(8px + var(--safe-t));
+  padding-bottom: 18px;
+}
+
+/* 横屏只有 300~400px 高，品牌字标让位给功能 */
+html[data-dev="phone"][data-orient="land"] .logo-wrap {
+  display: none;
+}
+
+html[data-dev="phone"][data-orient="land"] .sun-ball,
+html[data-dev="phone"][data-orient="land"] .cloud.c3 {
+  display: none;
+}
+
+html[data-dev="phone"][data-orient="land"] .hero-date {
+  margin: 0 0 6px;
+}
+
+html[data-dev="phone"][data-orient="land"] .hero-date-d { font-size: 15px; }
+
+html[data-dev="phone"][data-orient="land"] .hero-search {
+  margin: 6px auto 12px;
+  padding: 8px 12px;
+}
+
+html[data-dev="phone"][data-orient="land"] .greet {
+  margin: 8px 0 8px;
+  padding: 10px 12px;
+  border-radius: 18px;
+}
+
+html[data-dev="phone"][data-orient="land"] .greet h2 { font-size: 15px; }
+html[data-dev="phone"][data-orient="land"] .greet .meta { display: none; }
+html[data-dev="phone"][data-orient="land"] .greet .ava { width: 44px; height: 44px; }
+
+html[data-dev="phone"][data-orient="land"] .nowbar {
+  margin-bottom: 8px;
+  gap: 6px;
+}
+
+html[data-dev="phone"][data-orient="land"] .nowbar .cell {
+  padding: 6px 4px;
+  border-radius: 12px;
+}
+
+html[data-dev="phone"][data-orient="land"] .nowbar .cell b { font-size: 13px; }
+html[data-dev="phone"][data-orient="land"] .nowbar .cell span { font-size: 9px; }
+
+html[data-dev="phone"][data-orient="land"] .phead {
+  padding-top: calc(10px + var(--safe-t));
+  padding-bottom: 14px;
+}
+
+html[data-dev="phone"][data-orient="land"] .phead h1 { font-size: 17px; margin: 2px 0; }
+html[data-dev="phone"][data-orient="land"] .phead p { font-size: 10.5px; }
+
+html[data-dev="phone"][data-orient="land"] .nav {
+  padding-top: calc(6px + var(--safe-t));
+  padding-bottom: 6px;
+}
+
+/* 底栏压扁一点，把高度还给内容 */
+html[data-dev="phone"][data-orient="land"] .tabbar .tabs {
+  padding: 3px 8px calc(3px + var(--safe-b));
+}
+
+html[data-dev="phone"][data-orient="land"] .tab {
+  font-size: 9px;
+  padding-bottom: 0;
+}
+
+html[data-dev="phone"][data-orient="land"] .tab .ico {
+  width: 32px;
+  height: 26px;
+  border-radius: 11px;
+}
+
+html[data-dev="phone"][data-orient="land"] .tab .ico svg { width: 20px; height: 20px; }
+html[data-dev="phone"][data-orient="land"] .tab.on .ico { transform: translateY(-3px); }
+html[data-dev="phone"][data-orient="land"] .tab .dot { top: 0; }
+
+html[data-dev="phone"][data-orient="land"] .voice-fab {
+  width: 44px;
+  height: 44px;
+  right: 12px;
+  bottom: calc(var(--tab-h) + var(--safe-b) + 6px);
+}
+
+html[data-dev="phone"][data-orient="land"] .voice-fab svg { width: 21px; height: 21px; }
+
+html[data-dev="phone"][data-orient="land"] .section-title {
+  padding-top: 0;
+  padding-bottom: 6px;
+}
+
+/* 横屏时弹层不要顶满整屏 */
+html[data-dev="phone"][data-orient="land"] .sheet {
+  max-height: 94%;
+  border-radius: 22px 22px 0 0;
+}
+
+/* ------------------------------------------- 6. 平板横屏 / 超宽屏微调 */
+
+/* 横屏高度只有 768/800，页头必须瘦身，否则首屏只剩一屏天空 */
+html[data-dev="tablet"][data-orient="land"] .hero {
+  padding-top: calc(14px + var(--safe-t));
+  padding-bottom: 20px;
+}
+
+html[data-dev="tablet"][data-orient="land"] .hero-date { margin-bottom: 4px; }
+
+html[data-dev="tablet"][data-orient="land"] .logo-wrap { margin: 2px 0 4px; }
+
+html[data-dev="tablet"][data-orient="land"] .logo span {
+  font-size: 34px;
+  -webkit-text-stroke-width: 4.5px;
+}
+
+html[data-dev="tablet"][data-orient="land"] .logo-en,
+html[data-dev="tablet"][data-orient="land"] .brandline {
+  display: none;
+}
+
+html[data-dev="tablet"][data-orient="land"] .hero-search {
+  margin: 10px auto 14px;
+  padding: 10px 14px;
+}
+
+html[data-dev="tablet"][data-orient="land"] .greet {
+  margin: 10px 0 8px;
+  padding: 12px 16px;
+}
+
+html[data-dev="tablet"][data-orient="land"] .nowbar { margin-bottom: 10px; }
+
+html[data-dev="tablet"][data-orient="land"] .tile-art { width: 78px; height: 78px; }
+html[data-dev="tablet"][data-orient="land"] .tile-art svg { width: 72px; height: 72px; }
+
+/* 点单左侧分类栏：贴在吸顶导航下方，不被导航压住 */
+html[data-dev="tablet"] .food-cats { top: 82px; }
+
+/* ------------------------------- 7. 浮层组件（弹层 / toast / 悬浮球） */
+
+html[data-dev="tablet"] .sheet,
+html[data-dev="tablet"] #sheet-root .sheet {
+  max-width: 640px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+html[data-dev="tablet"] .fab { right: 32px; }
+html[data-dev="phone"] .fab { right: 16px; }
+
+html[data-dev="tablet"] .spa-bar {
+  width: min(calc(100% - 64px), 640px);
+}
+
+html[data-dev="tablet"] .cartbar {
+  max-width: calc(var(--content) - 64px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+html[data-dev="tablet"] .toast { max-width: 420px; font-size: 13.5px; }
+
+/* 平板上的空状态别拉太长 */
+html[data-dev="tablet"] .empty { padding-top: 40px; padding-bottom: 40px; }
+
+/* --------------------------------------------------- 8. 兜底：极矮屏幕 */
+
+@media (max-height: 460px) {
+  .r3-tip { display: none; }
+  .hero-date { display: none; }
+  .hero-search { margin-top: 6px; margin-bottom: 10px; }
+}
+
+/* ------------------------------------ 5b. 手机横屏：铺满宽度 + 内容列 */
+
+/* 横屏时屏幕变宽到 700~900，若还把 .phone 卡在 640 会出现两条空白边 */
+html[data-dev="phone"][data-orient="land"] .phone {
+  max-width: none;
+}
+
+html[data-dev="phone"][data-orient="land"] .wrap,
+html[data-dev="phone"][data-orient="land"] .grid,
+html[data-dev="phone"][data-orient="land"] .section-title {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+html[data-dev="phone"][data-orient="land"] .hero,
+html[data-dev="phone"][data-orient="land"] .phead,
+html[data-dev="phone"][data-orient="land"] .nav {
+  padding-left: max(18px, calc((100% - 720px) / 2 + 18px));
+  padding-right: max(18px, calc((100% - 720px) / 2 + 18px));
+}
+
+/* 点单页横屏：左右两栏铺开，菜品两列，避免一条 800px 宽的窄条 */
+html[data-dev="phone"][data-orient="land"] #app[data-page="food"] .food-body {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+html[data-dev="phone"][data-orient="land"] #app[data-page="food"] .food-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+html[data-dev="phone"][data-orient="land"] #app[data-page="food"] .food-cat-title,
+html[data-dev="phone"][data-orient="land"] #app[data-page="food"] .empty {
+  grid-column: 1 / -1;
+}
+
+html[data-dev="phone"][data-orient="land"] #app[data-page="food"] .dish-card {
+  margin-bottom: 0;
+}
+
+/* 消息横屏也走两列 */
+html[data-dev="phone"][data-orient="land"] #app[data-page="messages"] .wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  align-items: start;
+}
+
+html[data-dev="phone"][data-orient="land"] #app[data-page="messages"] .section-title,
+html[data-dev="phone"][data-orient="land"] #app[data-page="messages"] .list-end,
+html[data-dev="phone"][data-orient="land"] #app[data-page="messages"] .empty,
+html[data-dev="phone"][data-orient="land"] #app[data-page="messages"] .fab-gap {
+  grid-column: 1 / -1;
+  max-width: none;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+html[data-dev="phone"][data-orient="land"] #app[data-page="messages"] .msg {
+  margin-bottom: 0;
+}
+
+/* 横屏时固定确认条跟着内容列宽度走 */
+html[data-dev="phone"][data-orient="land"] .spa-bar {
+  width: min(calc(100% - 48px), 620px);
+}
+
+/* 超窄外屏：品牌字标按屏幕缩一档 */
+@media (max-width: 319px) {
+  .logo span { font-size: 34px; }
+  .logo-en { font-size: 8px; letter-spacing: 3px; }
+  .brandline { font-size: 8px; letter-spacing: 1px; }
+}
+
+/* ------------------------- 5c. 无底栏的详情页：收掉为底栏预留的空白 */
+
+#app.is-detail .page {
+  padding-bottom: calc(30px + var(--safe-b));
+}
+
+/* 理疗页底部有固定的「确认预约」条，留出它的高度 */
+#app.is-detail[data-page="massage"] .page {
+  padding-bottom: calc(112px + var(--safe-b));
+}
+
+#app.is-detail .cartbar { bottom: calc(var(--safe-b) + 10px); }
+#app.is-detail .fab { bottom: calc(var(--safe-b) + 16px); }
+
+/* 平板：预约时段格随卡片宽度铺满，不留右侧空洞 */
+html[data-dev="tablet"] .slot-strip {
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  gap: 6px;
+}
+
+html[data-dev="tablet"] .slot-cell {
+  height: 36px;
+  border-radius: 10px;
+}
+
+html[data-dev="tablet"] .slot-cell b { font-size: 10.5px; }
+html[data-dev="tablet"] .slot-cell i { font-size: 8px; }
+
+/* 平板分屏 / 小窗口：宽度不够时不要把点单和消息硬拆两列，退回单列 */
+@media (max-width: 679px) {
+  html[data-dev="tablet"] #app[data-page="food"] .food-list {
+    display: block;
+  }
+
+  html[data-dev="tablet"] #app[data-page="food"] .dish-card {
+    margin-bottom: 8px;
+  }
+
+  html[data-dev="tablet"] #app[data-page="food"] .dc-pic {
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
+  }
+
+  html[data-dev="tablet"] #app[data-page="food"] .food-cats {
+    flex-basis: 74px;
+  }
+
+  html[data-dev="tablet"] #app[data-page="messages"] .wrap {
+    display: block;
+  }
+
+  html[data-dev="tablet"] #app[data-page="messages"] .msg {
+    margin-bottom: 10px;
+  }
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF3E4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>办公小管家</title>
+  <link rel="manifest" href="manifest.json">
+  <!-- 图标文件名带版本号：桌面版是 Edge/Chrome 的 --app 窗口，
+       窗口与任务栏图标取的就是这张 favicon，换名才能绕开 Chromium 的图标缓存 -->
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-app-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-app-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-app-180.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/adaptive.css">
+  <!-- 设备识别要早于首屏渲染，避免先按手机排版再跳成平板 -->
+  <script src="js/device.js"></script>
+</head>
+
+<body>
+  <div class="phone">
+    <div id="app"></div>
+
+    <nav class="tabbar" id="tabbar">
+      <svg class="grass" viewBox="0 0 460 84" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 30C56 10 118 36 176 24 246 9 316 34 460 20V84H0Z" fill="#96D473" />
+        <path d="M0 40C64 24 126 46 190 36 258 25 334 46 460 34V84H0Z" fill="#7FC55F" opacity=".85" />
+        <path d="M0 56C80 44 150 62 220 54 300 45 380 62 460 52V84H0Z" fill="#6AB44F" opacity=".75" />
+        <circle cx="52" cy="58" r="3.2" fill="#FFF4C2" />
+        <circle cx="150" cy="52" r="2.4" fill="#FFD3DC" />
+        <circle cx="300" cy="54" r="2.8" fill="#FFF4C2" />
+        <circle cx="398" cy="50" r="2.4" fill="#E7F4FF" />
+      </svg>
+      <div class="tabs">
+        <button class="tab on" data-tab="home" data-act="tabTo" data-to="/home">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <path d="M3.5 10.5 12 3.5l8.5 7" />
+              <path d="M5.5 9.5V20h13V9.5" />
+              <path d="M9.8 20v-5.5h4.4V20" />
+            </svg>
+          </span>首页
+        </button>
+        <button class="tab" data-tab="services" data-act="tabTo" data-to="/services">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <rect x="3.6" y="3.6" width="7.2" height="7.2" rx="2.2" />
+              <rect x="13.2" y="3.6" width="7.2" height="7.2" rx="2.2" />
+              <rect x="3.6" y="13.2" width="7.2" height="7.2" rx="2.2" />
+              <rect x="13.2" y="13.2" width="7.2" height="7.2" rx="2.2" />
+            </svg>
+          </span>服务
+        </button>
+        <button class="tab" data-tab="todo" data-act="tabTo" data-to="/todo">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <path d="M8.6 3.6h6.8a1.6 1.6 0 0 1 1.6 1.6v14.2a1.4 1.4 0 0 1-1.4 1.4H8a1.4 1.4 0 0 1-1.4-1.4V5.2a1.6 1.6 0 0 1 1.6-1.6Z" />
+              <path d="M7.2 7.4h9.2" />
+              <path d="M9.4 11.6l1.7 1.7 3.4-3.3" />
+              <path d="M9.4 16.6h5" />
+            </svg>
+          </span>待办
+          <span class="dot"></span>
+        </button>
+        <button class="tab" data-tab="msg" data-act="tabTo" data-to="/messages">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 15.5V10a6 6 0 1 0-12 0v5.5L4.2 18h15.6Z" />
+              <path d="M9.5 18a2.5 2.5 0 0 0 5 0" />
+            </svg>
+          </span>消息
+          <span class="dot"></span>
+        </button>
+        <button class="tab" data-tab="me" data-act="tabTo" data-to="/me">
+          <span class="ico">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8.4" r="3.9" />
+              <path d="M4.6 20.2c.6-4 3.7-6.2 7.4-6.2s6.8 2.2 7.4 6.2" />
+            </svg>
+          </span>我的
+        </button>
+      </div>
+    </nav>
+
+    <button class="voice-fab" id="voice-fab" data-act="voiceOpen" aria-label="语音助手">
+      <svg viewBox="0 0 24 24">
+        <rect x="9" y="3.2" width="6" height="11" rx="3" />
+        <path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0" />
+        <path d="M12 17.6V21" />
+      </svg>
+      <span class="spark">AI</span>
+    </button>
+  </div>
+
+  <div id="sheet-root"></div>
+  <div id="toast-root"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/shops.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/mascots.js"></script>
+  <script src="js/robotcg.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/ops.js"></script>
+  <script src="js/scrollx.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/bizdata.js"></script>
+  <script src="js/bizfeed.js"></script>
+  <script src="assets/three/three.min.js"></script>
+  <script src="js/texlib.js"></script>
+  <script src="js/room3dkit.js"></script>
+  <script src="js/room3dscenes.js"></script>
+  <script src="js/room3dwebgl.js"></script>
+  <script src="js/room3d.js"></script>
+  <script src="js/pages-home.js"></script>
+  <script src="js/pages-life.js"></script>
+  <script src="js/pages-gym.js"></script>
+  <script src="js/pages-food.js"></script>
+  <script src="js/pages-taxi.js"></script>
+  <script src="js/pages-feed.js"></script>
+  <script src="js/pages-robot.js"></script>
+  <script src="js/treehole.js"></script>
+  <script src="js/pages-treehole.js"></script>
+  <!-- pages-work 里是老版的公告/通讯录，后面三个文件会按 V1.3 覆盖它们 -->
+  <script src="js/pages-work.js"></script>
+  <!-- 通勤班车：线路数据 + 实时推算（BusLive），页面独立于老版时刻表 -->
+  <script src="js/buslines.js"></script>
+  <script src="js/pages-bus.js"></script>
+  <!-- 办公空间：全新建模库 + 第一视角引擎 + 场景集，最后覆盖老版会议室页 -->
+  <script src="js/officekit.js"></script>
+  <script src="js/officescenes.js"></script>
+  <script src="js/office3d.js"></script>
+  <script src="js/pages-meeting.js"></script>
+  <script src="js/pages-biz.js"></script>
+  <script src="js/pages-notice.js"></script>
+  <script src="js/pages-org.js"></script>
+  <!-- V2.4 服务大厅五分类配套：资产/用印、差旅/体检、拼单/AI 知识库/室内导航 -->
+  <script src="js/pages-assets.js"></script>
+  <script src="js/pages-travel.js"></script>
+  <script src="js/pages-community.js"></script>
+  <script src="js/pages-family.js"></script>
+  <script src="js/pages-settings.js"></script>
+  <script src="js/pages-search.js"></script>
+  <script src="js/pages-auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

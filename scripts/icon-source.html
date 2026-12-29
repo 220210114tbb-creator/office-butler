@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .icon {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 23%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #6FB6E0 0%, #9ED2ED 45%, #D8EFFB 72%, #FBF3E4 100%);
+    }
+
+    .sun {
+      position: absolute;
+      right: 16%;
+      top: 12%;
+      width: 12%;
+      height: 12%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFF5B8, #FFD84D 65%, #F2B93C);
+      box-shadow: 0 0 0 3px rgba(255, 236, 160, .5), 0 0 18px rgba(255, 226, 130, .9);
+    }
+
+    .cloud {
+      position: absolute;
+      opacity: .95;
+    }
+
+    .hills {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 26%;
+    }
+
+    .mascot {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      width: 82%;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 3% 2% rgba(120, 90, 20, .22));
+    }
+
+    .mascot svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="icon">
+    <div class="sun"></div>
+    <svg class="cloud" style="left:4%;top:10%;width:26%" viewBox="0 0 120 60">
+      <ellipse cx="42" cy="38" rx="30" ry="16" fill="#fff" opacity=".95" />
+      <ellipse cx="72" cy="30" rx="24" ry="18" fill="#fff" opacity=".95" />
+      <ellipse cx="96" cy="40" rx="17" ry="12" fill="#fff" opacity=".9" />
+    </svg>
+    <svg class="cloud" style="right:-4%;top:22%;width:20%" viewBox="0 0 120 60">
+      <ellipse cx="40" cy="38" rx="28" ry="15" fill="#fff" opacity=".9" />
+      <ellipse cx="70" cy="32" rx="22" ry="17" fill="#fff" opacity=".9" />
+    </svg>
+    <svg class="hills" viewBox="0 0 200 60" preserveAspectRatio="none">
+      <path d="M0 26C30 10 62 30 96 22 134 13 168 30 200 20V60H0Z" fill="#96D473" />
+      <path d="M0 38C40 26 80 44 120 36 156 29 180 42 200 36V60H0Z" fill="#7FC55F" />
+      <circle cx="30" cy="42" r="2.2" fill="#FFF4C2" />
+      <circle cx="150" cy="38" r="1.8" fill="#FFD3DC" />
+    </svg>
+    <div class="mascot" id="art"></div>
+  </div>
+  <script src="../src/main/resources/web/js/mascots.js"></script>
+  <script>
+    document.getElementById('art').innerHTML = Mascot.art('me');
+  </script>
+</body>
+
+</html>
