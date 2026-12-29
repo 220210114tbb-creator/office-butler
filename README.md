@@ -1,4 +1,4 @@
-# 办公小管家（OfficeBuddy）
+# 办公小管家（OfficeTool）
 
 > 一站式企业员工生活服务平台 —— 把「上班这件事」里的琐碎操作，收进一个桌面 App。
 > 桌面端 Java 21 + 内置 HTTP 服务 · 移动端 Android WebView · 全站 3D 场景 · 园区机器人调度
